@@ -1,0 +1,110 @@
+# -*- Mode: Python -*-
+# vim: filetype=python
+
+##
+# ====================================
+# Declarative machine configuration
+# ====================================
+##
+
+##
+# @DeclarativeCpuConfig:
+#
+# CPU configuration for a declarative machine.
+#
+# @type: QOM CPU type name (e.g. ``cortex-a57-arm-cpu``).
+# @count: Number of CPUs to instantiate (default 1).
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeCpuConfig',
+  'data': { 'type': 'str',
+            '*count': 'uint32' } }
+
+##
+# @DeclarativeMemoryConfig:
+#
+# A RAM or ROM memory region mapped into the system address space.
+#
+# @name: Unique name for the memory region.
+# @base: Physical base address.
+# @size: Size in bytes.
+# @readonly: If true, mark the region read-only (default false).
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeMemoryConfig',
+  'data': { 'name': 'str',
+            'base': 'uint64',
+            'size': 'uint64',
+            '*readonly': 'bool' } }
+
+##
+# @DeclarativeMmioConfig:
+#
+# SysBus MMIO region mapping.
+#
+# @index: SysBus MMIO region index (default 0).
+# @addr: Physical address to map the region at.
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeMmioConfig',
+  'data': { '*index': 'uint32',
+            'addr': 'uint64' } }
+
+##
+# @DeclarativeDeviceConfig:
+#
+# A SysBus device to instantiate and map.
+#
+# @id: Unique identifier used for IRQ wiring and QOM child naming.
+# @type: QOM SysBusDevice type name (e.g. ``pl011``).
+# @props: Optional JSON object mapping QOM property names to values.
+# @mmio: Optional list of MMIO region mappings.
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeDeviceConfig',
+  'data': { 'id': 'str',
+            'type': 'str',
+            '*props': 'any',
+            '*mmio': [ 'DeclarativeMmioConfig' ] } }
+
+##
+# @DeclarativeIrqConfig:
+#
+# Connects an output IRQ of a SysBus device to an input GPIO of another.
+#
+# @src-id: Source device id.
+# @src-irq: Output IRQ index on the source SysBus device (default 0).
+# @dst-id: Destination device id.
+# @dst-gpio: Optional named input GPIO on destination device.
+# @dst-irq: Input GPIO index on destination device (default 0).
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeIrqConfig',
+  'data': { 'src-id': 'str',
+            '*src-irq': 'uint32',
+            'dst-id': 'str',
+            '*dst-gpio': 'str',
+            '*dst-irq': 'uint32' } }
+
+##
+# @DeclarativeMachineConfig:
+#
+# Top-level schema for the experimental ``x-declarative`` machine.
+#
+# @cpu: Optional CPU configuration.
+# @memory: Optional list of RAM/ROM regions.
+# @devices: Optional list of SysBus devices.
+# @irqs: Optional list of IRQ connections.
+#
+# Since: 11.2
+##
+{ 'struct': 'DeclarativeMachineConfig',
+  'data': { '*cpu': 'DeclarativeCpuConfig',
+            '*memory': [ 'DeclarativeMemoryConfig' ],
+            '*devices': [ 'DeclarativeDeviceConfig' ],
+            '*irqs': [ 'DeclarativeIrqConfig' ] } }
